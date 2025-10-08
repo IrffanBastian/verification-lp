@@ -1,0 +1,1 @@
+function notifyVerified(info){try{window.postMessage({type:'verified', canvasHash: info && info.canvasHash? info.canvasHash : ''}, window.location.origin); if(typeof window.onVerified === 'function') window.onVerified(info||{});}catch(e){} } window.notifyVerified = notifyVerified;

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Verification — Secure Check</title>
+<meta name="description" content="Quick verification to make sure you're a real visitor." />
+<meta name="robots" content="noindex,nofollow" />
+<style>
+  :root{--bg:#f4f7fb;--card:#fff;--accent:#1a73e8;--muted:#536471}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:#0b1220}
+  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:560px;background:var(--card);border-radius:12px;padding:22px;box-shadow:0 12px 36px rgba(11,18,32,.06);text-align:left}
+  h1{margin:0 0 8px;font-size:20px;color:var(--accent)}
+  p.lead{margin:0 0 14px;color:var(--muted);font-size:15px}
+  .verify-box{background:#f7fbff;border-radius:10px;padding:14px;margin-top:10px;border:1px solid #e8f0fe}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .btn{flex:1;padding:12px 14px;border-radius:8px;background:var(--accent);color:#fff;border:none;font-weight:700;font-size:15px;cursor:pointer}
+  .btn.secondary{background:#fff;color:var(--accent);border:1px solid #cfe3ff}
+  .small{font-size:13px;color:var(--muted);margin-top:10px}
+  .close{position:fixed;right:14px;top:14px;background:#fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(60,64,67,0.08);cursor:pointer}
+  .progress{height:10px;background:#e9f2ff;border-radius:999px;overflow:hidden;margin-top:12px}
+  .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#00b894);transition:width 60ms linear}
+  footer{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+  .tracker { margin-top:12px; font-size:13px; color: #666 }
+  @media(max-width:420px){.card{padding:16px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+  <div class="close" id="closeBtn" title="Close">✕</div>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="title">
+      <h1 id="title">🔒 Verification Required</h1>
+      <p class="lead">Quick security check to make sure you're a real visitor. Please interact with the page (tap, scroll or press "Verify now").</p>
+
+      <div class="verify-box" id="verifyBox" aria-live="polite">
+        <div style="font-weight:700">Step 1 — Human check</div>
+        <p class="small">Tap <strong>Verify now</strong>, scroll, or tap anywhere on the page. If you are a real user you will be redirected shortly.</p>
+
+        <div class="row">
+          <button id="verifyBtn" class="btn">Verify now</button>
+          <button id="laterBtn" class="btn secondary">Maybe later</button>
+        </div>
+
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+        <div class="small" id="statusText">Status: waiting for interaction</div>
+
+        <div class="tracker">
+          <div>Local tracking: <span id="localCount">0</span> verified visitors today</div>
+          <div style="margin-top:8px;font-size:12px;color:#666">After verification you will be redirected to the offer.</div>
+        </div>
+
+      </div>
+
+      <footer>© 2025 Secure check</footer>
+    </div>
+  </div>
+
+<script src="script_upgrade.js"></script>
+<script src="adapter.js"></script>
+<script src="tracker_script.js"></script>
+
+<script>
+/* IMPORTANT:
+   Replace VERIFY_ENDPOINT with your deployed Vercel endpoint:
+   e.g. https://your-project.vercel.app/api/verify
+*/
+const VERIFY_ENDPOINT = "https://REPLACE_WITH_YOUR_VERCEL_URL/api/verify";
+
+async function askServerThenOpen(signals){
+  try{
+    const res = await fetch(VERIFY_ENDPOINT, {
+      method: 'POST',
+      headers: {'content-type':'application/json'},
+      body: JSON.stringify({ signals })
+    });
+    const j = await res.json();
+    console.log('server verify ->', j);
+    if(j && j.allow){
+      if(window.notifyVerified) window.notifyVerified({canvasHash: signals.canvasHash || ''});
+      if(typeof openSmartlink === 'function'){
+        openSmartlink(0);
+      } else {
+        window.open("https://www.revenuecpmgate.com/pfr8ij4m?key=2148e733191265577b1066d25d456b92", "_blank");
+      }
+    } else {
+      window.location.href = 'dummy.html';
+    }
+  }catch(err){
+    console.error('verify call failed', err);
+    // fail-open to avoid blocking legit users if server unreachable
+    window.open("https://www.revenuecpmgate.com/pfr8ij4m?key=2148e733191265577b1066d25d456b92", "_blank");
+  }
+}
+
+// expose for script to call
+window.askServerThenOpen = askServerThenOpen;
+</script>
+</body>
+</html>
